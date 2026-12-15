@@ -142,7 +142,7 @@ private struct AppDetail: View {
     private func uninstall() {
         let size = chosen.reduce(entry.size) { $0 + $1.size }
         model.askToClean([CleanupItem(
-            title: "\(entry.app.name) and \(chosen.count) data items", detail: "", path: entry.app.path, size: size,
+            title: chosen.isEmpty ? entry.app.name : "\(entry.app.name) and \(chosen.count.counted("data item"))", detail: "", path: entry.app.path, size: size,
             category: .leftovers, safety: .review,
             action: .uninstall(app: entry.app.path, data: chosen.map(\.path)), owners: [entry.app.bundleID])])
     }

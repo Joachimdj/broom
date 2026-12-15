@@ -2,24 +2,30 @@
 import AppKit
 import BroomCore
 
-/// Add `--demo` to use made-up items instead of a scan.
 /// Debug builds started with `--snapshots <folder>` scan, save a picture of every screen and quit.
-/// With "none" as the folder it only walks through the screens. Nothing is removed. It lets the interface be checked without clicking through it.
+/// It lets the interface be checked without clicking through it. Nothing is removed.
+///
+/// - "none" as the folder only walks through the screens.
+/// - `--demo` takes the pictures for the README instead, with invented results.
+/// - `--light` and `--dark` choose the appearance.
 @MainActor
 enum Snapshots {
     static func runIfAsked(_ model: AppModel) async {
         let arguments = CommandLine.arguments
         guard let flag = arguments.firstIndex(of: "--snapshots"), arguments.count > flag + 1 else { return }
         let folder = arguments[flag + 1]
-        await save("01-start", to: folder)
+        if arguments.contains("--light") { NSApp.appearance = NSAppearance(named: .aqua) }
+        if arguments.contains("--dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
         if arguments.contains("--demo") {
-            await loadDemo(model)
-        } else {
-            model.startScan()
-            try? await Task.sleep(for: .seconds(6))
-            await save("02-scanning", to: folder)
-            while model.phase == .scanning { try? await Task.sleep(for: .milliseconds(300)) }
+            await saveDemo(model, to: folder)
+            NSApp.terminate(nil)
+            return
         }
+        await save("01-start", to: folder)
+        model.startScan()
+        try? await Task.sleep(for: .seconds(6))
+        await save("02-scanning", to: folder)
+        while model.phase == .scanning { try? await Task.sleep(for: .milliseconds(300)) }
         await save("03-overview", to: folder)
         for category in CleanupCategory.allCases {
             model.screen = .category(category)
@@ -53,24 +59,13 @@ enum Snapshots {
         NSApp.terminate(nil)
     }
 
-    private static func demoItem(_ index: Int, _ category: CleanupCategory) -> CleanupItem {
-        let isRuntime = category == .developer && index % 5 == 0
-        let size = Int64(400 - index) * 5_000_000
-        return CleanupItem(
-            title: "Example \(index)", detail: "Made up for a demo.", path: "/nowhere/\(category.rawValue)/\(index).zip",
-            size: size, category: category, group: "Group \(index % 3)", safety: index % 4 == 0 ? .safe : .review,
-            action: isRuntime ? .deleteRuntime(id: "demo") : nil, modified: .now)
-    }
-
-    private static func loadDemo(_ model: AppModel) async {
-        var items: [CleanupCategory: [CleanupItem]] = [:]
-        for category in CleanupCategory.allCases {
-            items[category] = (1...300).map { demoItem($0, category) }
-        }
-        model.show(items)
-        if let scan = await DirectoryScanner().scan(["/usr/share", "/Library/Fonts"]) {
-            model.explorer.load(scan, usedSpace: scan.totalSize)
-        }
+    /// The pictures in the README.
+    private static func saveDemo(_ model: AppModel, to folder: String) async {
+        NSApp.windows.first { $0.isVisible }?.setContentSize(NSSize(width: 1080, height: 720))
+        model.showDemo()
+        await save("overview", to: folder)
+        model.screen = .category(.developer)
+        await save("developer", to: folder)
     }
 
     private static func save(_ name: String, to folder: String) async {

@@ -252,7 +252,7 @@ final class AppModel {
         isCleaning = false
         outcome = nil
         if let failures {
-            if let first = failures.first { message = "\(failures.count) things could not be deleted. \(first.reason)" }
+            if let first = failures.first { message = "\(failures.count.counted("thing")) could not be deleted. \(first.reason)" }
         } else {
             message = "Without Full Disk Access, Broom cannot empty the Trash itself. Use Empty in the Finder window that just opened."
             openTrash()
@@ -306,3 +306,15 @@ final class AppModel {
         }.value
     }
 }
+
+#if DEBUG
+extension AppModel {
+    /// Shows invented results, as if a scan had just finished.
+    func showDemo() {
+        show(DemoData.items)
+        volume = DemoData.volume
+        hasFullDiskAccess = true
+        phase = .ready
+    }
+}
+#endif

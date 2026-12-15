@@ -101,7 +101,7 @@ final class ExplorerModel {
     private func folder(_ node: DirNode) -> ExplorerEntry {
         ExplorerEntry(
             id: node.path, name: Self.name(of: node.path), size: currentSize(node.path, node.size), kind: .folder,
-            detail: "\(node.fileCount.formatted()) files")
+            detail: node.fileCount.counted("file"))
     }
 
     private func currentSize(_ path: String, _ size: Int64) -> Int64 {

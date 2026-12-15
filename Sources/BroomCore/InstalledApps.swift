@@ -100,6 +100,11 @@ public enum DiskUsage {
         public let total: Int64
         public let free: Int64
         public var used: Int64 { total - free }
+
+        public init(total: Int64, free: Int64) {
+            self.total = total
+            self.free = free
+        }
     }
 
     /// `free` is what is really empty, without space macOS might reclaim later.

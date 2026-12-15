@@ -6,6 +6,11 @@ extension Int64 {
     var fileSize: String { formatted(.byteCount(style: .file, spellsOutZero: false)) }
 }
 
+extension Int {
+    /// "1 item", "2 items"
+    func counted(_ noun: String) -> String { self == 1 ? "1 \(noun)" : "\(formatted()) \(noun)s" }
+}
+
 extension CleanupCategory {
     var color: Color {
         switch self {

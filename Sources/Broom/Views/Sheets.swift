@@ -12,7 +12,7 @@ struct ConfirmSheet: View {
             if request.items.isEmpty {
                 Text("These are in use").font(.title2.bold())
             } else {
-                Text("Remove \(request.items.count) items, \(request.size.fileSize)?").font(.title2.bold())
+                Text("Remove \(request.items.count.counted("item")), \(request.size.fileSize)?").font(.title2.bold())
             }
             if !request.trashItems.isEmpty {
                 ConfirmList(

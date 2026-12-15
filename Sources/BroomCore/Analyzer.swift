@@ -523,7 +523,7 @@ public struct Analyzer {
         }
         for folder in downloads.children where folder.size >= 10_000_000 && !isClaimed(folder.path) {
             addFolder(
-                folder.path, folder.name, "Folder with \(folder.fileCount.formatted()) files.",
+                folder.path, folder.name, folder.fileCount == 1 ? "Folder with 1 file." : "Folder with \(folder.fileCount.formatted()) files.",
                 .downloads, group: "Folders", .review)
         }
     }

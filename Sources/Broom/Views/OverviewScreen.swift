@@ -238,7 +238,7 @@ private struct CategoryCard: View {
             SymbolTile(symbol: category.symbol, color: category.color, size: 38)
             VStack(alignment: .leading, spacing: 2) {
                 Text(category.title).font(.headline)
-                Text(selected > 0 ? "\(count) items, \(selected.fileSize) selected" : "\(count) items")
+                Text(selected > 0 ? "\(count.counted("item")), \(selected.fileSize) selected" : count.counted("item"))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
